@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>히라가나 랜덤 게임</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            max-width: 500px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #667eea;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+
+        .card {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 60px 40px;
+            margin: 30px 0;
+            min-height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        #character {
+            font-size: 120px;
+            font-weight: bold;
+            color: #764ba2;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+
+        #nextBtn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 50px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        #nextBtn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        #nextBtn:active {
+            transform: translateY(0);
+        }
+
+        #answerBtn {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            border: none;
+            padding: 12px 40px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(245, 87, 108, 0.4);
+            margin-left: 10px;
+        }
+
+        #answerBtn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(245, 87, 108, 0.6);
+        }
+
+        #answerBtn:active {
+            transform: translateY(0);
+        }
+
+        .button-group {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        #answerDisplay {
+            margin-top: 20px;
+            padding: 15px;
+            background: #e8f5e9;
+            border-radius: 10px;
+            min-height: 60px;
+            display: none;
+            animation: slideDown 0.3s ease;
+        }
+
+        #answerDisplay.show {
+            display: block;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .answer-content {
+            font-size: 18px;
+            color: #2e7d32;
+            font-weight: bold;
+        }
+
+        .answer-mapping {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .answer-char {
+            font-size: 36px;
+            color: #764ba2;
+        }
+
+        .answer-arrow {
+            font-size: 24px;
+            color: #666;
+        }
+
+        .info {
+            margin-top: 20px;
+            color: #666;
+            font-size: 14px;
+        }
+
+        /* 모바일 대응 */
+        @media (max-width: 600px) {
+            .container {
+                padding: 30px 20px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+
+            #character {
+                font-size: 80px;
+            }
+
+            .card {
+                padding: 40px 20px;
+                min-height: 160px;
+            }
+
+            #nextBtn, #answerBtn {
+                padding: 12px 30px;
+                font-size: 16px;
+            }
+
+            .button-group {
+                gap: 8px;
+            }
+
+            .answer-char {
+                font-size: 28px;
+            }
+
+            .answer-mapping {
+                gap: 10px;
+            }
+        }
+
+        @media (max-width: 400px) {
+            #character {
+                font-size: 60px;
+            }
+
+            .card {
+                padding: 30px 15px;
+                min-height: 140px;
+            }
+
+            #nextBtn, #answerBtn {
+                padding: 10px 25px;
+                font-size: 14px;
+            }
+
+            .answer-char {
+                font-size: 24px;
+            }
+
+            .answer-content {
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>히라가나 랜덤 게임</h1>
+
+        <div class="card">
+            <div id="character">あ</div>
+        </div>
+
+        <div class="button-group">
+            <button id="nextBtn">Next</button>
+            <button id="answerBtn">정답 보기</button>
+        </div>
+
+        <div id="answerDisplay">
+            <div class="answer-content">정답</div>
+            <div class="answer-mapping">
+                <span class="answer-char" id="answerJapanese"></span>
+                <span class="answer-arrow">↔</span>
+                <span class="answer-char" id="answerRomaji"></span>
+            </div>
+        </div>
+
+        <div class="info">
+            <p>히라가나를 학습하세요!</p>
+        </div>
+    </div>
+
+    <script>
+        // 히라가나 데이터
+        const hiraganaData = [
+            // あ행
+            { japanese: 'あ', romaji: 'a' },
+            { japanese: 'い', romaji: 'i' },
+            { japanese: 'う', romaji: 'u' },
+            { japanese: 'え', romaji: 'e' },
+            { japanese: 'お', romaji: 'o' },
+
+            // か행
+            { japanese: 'か', romaji: 'ka' },
+            { japanese: 'き', romaji: 'ki' },
+            { japanese: 'く', romaji: 'ku' },
+            { japanese: 'け', romaji: 'ke' },
+            { japanese: 'こ', romaji: 'ko' },
+
+            // さ행
+            { japanese: 'さ', romaji: 'sa' },
+            { japanese: 'し', romaji: 'shi' },
+            { japanese: 'す', romaji: 'su' },
+            { japanese: 'せ', romaji: 'se' },
+            { japanese: 'そ', romaji: 'so' },
+
+            // た행
+            { japanese: 'た', romaji: 'ta' },
+            { japanese: 'ち', romaji: 'chi' },
+            { japanese: 'つ', romaji: 'tsu' },
+            { japanese: 'て', romaji: 'te' },
+            { japanese: 'と', romaji: 'to' },
+
+            // な행
+            { japanese: 'な', romaji: 'na' },
+            { japanese: 'に', romaji: 'ni' },
+            { japanese: 'ぬ', romaji: 'nu' },
+            { japanese: 'ね', romaji: 'ne' },
+            { japanese: 'の', romaji: 'no' },
+
+            // は행
+            { japanese: 'は', romaji: 'ha' },
+            { japanese: 'ひ', romaji: 'hi' },
+            { japanese: 'ふ', romaji: 'fu' },
+            { japanese: 'へ', romaji: 'he' },
+            { japanese: 'ほ', romaji: 'ho' },
+
+            // ま행
+            { japanese: 'ま', romaji: 'ma' },
+            { japanese: 'み', romaji: 'mi' },
+            { japanese: 'む', romaji: 'mu' },
+            { japanese: 'め', romaji: 'me' },
+            { japanese: 'も', romaji: 'mo' },
+
+            // や행
+            { japanese: 'や', romaji: 'ya' },
+            { japanese: 'ゆ', romaji: 'yu' },
+            { japanese: 'よ', romaji: 'yo' },
+
+            // ら행
+            { japanese: 'ら', romaji: 'ra' },
+            { japanese: 'り', romaji: 'ri' },
+            { japanese: 'る', romaji: 'ru' },
+            { japanese: 'れ', romaji: 're' },
+            { japanese: 'ろ', romaji: 'ro' },
+
+            // わ행
+            { japanese: 'わ', romaji: 'wa' },
+            { japanese: 'を', romaji: 'wo' },
+            { japanese: 'ん', romaji: 'n' },
+
+            // 탁음 (が행)
+            { japanese: 'が', romaji: 'ga' },
+            { japanese: 'ぎ', romaji: 'gi' },
+            { japanese: 'ぐ', romaji: 'gu' },
+            { japanese: 'げ', romaji: 'ge' },
+            { japanese: 'ご', romaji: 'go' },
+
+            // 탁음 (ざ행)
+            { japanese: 'ざ', romaji: 'za' },
+            { japanese: 'じ', romaji: 'ji' },
+            { japanese: 'ず', romaji: 'zu' },
+            { japanese: 'ぜ', romaji: 'ze' },
+            { japanese: 'ぞ', romaji: 'zo' },
+
+            // 탁음 (だ행)
+            { japanese: 'だ', romaji: 'da' },
+            { japanese: 'ぢ', romaji: 'ji' },
+            { japanese: 'づ', romaji: 'zu' },
+            { japanese: 'で', romaji: 'de' },
+            { japanese: 'ど', romaji: 'do' },
+
+            // 탁음 (ば행)
+            { japanese: 'ば', romaji: 'ba' },
+            { japanese: 'び', romaji: 'bi' },
+            { japanese: 'ぶ', romaji: 'bu' },
+            { japanese: 'べ', romaji: 'be' },
+            { japanese: 'ぼ', romaji: 'bo' },
+
+            // 반탁음 (ぱ행)
+            { japanese: 'ぱ', romaji: 'pa' },
+            { japanese: 'ぴ', romaji: 'pi' },
+            { japanese: 'ぷ', romaji: 'pu' },
+            { japanese: 'ぺ', romaji: 'pe' },
+            { japanese: 'ぽ', romaji: 'po' }
+        ];
+
+        // DOM 요소
+        const characterDisplay = document.getElementById('character');
+        const nextBtn = document.getElementById('nextBtn');
+        const answerBtn = document.getElementById('answerBtn');
+        const answerDisplay = document.getElementById('answerDisplay');
+        const answerJapanese = document.getElementById('answerJapanese');
+        const answerRomaji = document.getElementById('answerRomaji');
+
+        // 현재 문자 저장 변수
+        let currentCharacter = null;
+        let isAnswerVisible = false;
+
+        // 랜덤 히라가나 선택 함수
+        function getRandomCharacter() {
+            const randomIndex = Math.floor(Math.random() * hiraganaData.length);
+            return hiraganaData[randomIndex];
+        }
+
+        // 정답 숨기기 함수
+        function hideAnswer() {
+            answerDisplay.classList.remove('show');
+            isAnswerVisible = false;
+            answerBtn.textContent = '정답 보기';
+        }
+
+        // 정답 표시 함수
+        function showAnswer() {
+            if (currentCharacter) {
+                answerJapanese.textContent = currentCharacter.japanese;
+                answerRomaji.textContent = currentCharacter.romaji;
+                answerDisplay.classList.add('show');
+                isAnswerVisible = true;
+                answerBtn.textContent = '정답 숨기기';
+            }
+        }
+
+        // 정답 토글 함수
+        function toggleAnswer() {
+            if (isAnswerVisible) {
+                hideAnswer();
+            } else {
+                showAnswer();
+            }
+        }
+
+        // 화면에 문자 표시 함수
+        function displayCharacter() {
+            const character = getRandomCharacter();
+            currentCharacter = character;
+
+            // 새 문제가 나올 때 정답 숨기기
+            hideAnswer();
+
+            // 랜덤으로 일본어 또는 로마자 선택 (50% 확률)
+            const showRomaji = Math.random() < 0.5;
+
+            if (showRomaji) {
+                characterDisplay.textContent = character.romaji;
+            } else {
+                characterDisplay.textContent = character.japanese;
+            }
+
+            // 애니메이션 재시작
+            characterDisplay.style.animation = 'none';
+            setTimeout(() => {
+                characterDisplay.style.animation = 'fadeIn 0.5s ease';
+            }, 10);
+        }
+
+        // Next 버튼 처리
+        nextBtn.addEventListener('click', displayCharacter);
+
+        // 정답 보기 버튼 처리
+        answerBtn.addEventListener('click', toggleAnswer);
+
+        // 키보드 이벤트 (스페이스바 또는 엔터로 Next)
+        document.addEventListener('keydown', (e) => {
+            if (e.key === ' ' || e.key === 'Enter') {
+                e.preventDefault();
+                displayCharacter();
+            }
+        });
+
+        // 초기 문자 표시
+        displayCharacter();
+    </script>
+</body>
+</html>
